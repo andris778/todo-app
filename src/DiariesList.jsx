@@ -1,34 +1,46 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Diary from './Diary';
 
 function DiariesList() {
-  const [diaries, setDiaries] = useState([
-    {
-      id: 1,
-      title: "Pirmā diena",
-      body: "Šodien sāku mācīties React.",
-      date: "2024-01-01",
-    },
-    {
-      id: 2,
-      title: "Otrā diena",
-      body: "Izveidoju savu pirmo komponenti.",
-      date: "2024-01-02",
-    },
-    {
-      id: 3,
-      title: "Trešā diena",
-      body: "Sapratu, kā darbojas props.",
-      date: "2024-01-03",
-    },
-  ]);
+  // Sākuma vērtība no localStorage vai noklusējuma masīvs
+  const [diaries, setDiaries] = useState(() => {
+    const saved = localStorage.getItem('diaries');
+    return saved
+      ? JSON.parse(saved)
+      : [
+          {
+            id: 1,
+            title: "Pirmā diena",
+            body: "Šodien sāku mācīties React.",
+            date: "2024-01-01",
+          },
+          {
+            id: 2,
+            title: "Otrā diena",
+            body: "Izveidoju savu pirmo komponenti.",
+            date: "2024-01-02",
+          },
+          {
+            id: 3,
+            title: "Trešā diena",
+            body: "Sapratu, kā darbojas props.",
+            date: "2024-01-03",
+          },
+        ];
+  });
 
   const [newTitle, setNewTitle] = useState("");
   const [newBody, setNewBody] = useState("");
   const [newDate, setNewDate] = useState("");
 
+  // Saglabā diaries localStorage katru reizi, kad tie mainās
+  useEffect(() => {
+    localStorage.setItem('diaries', JSON.stringify(diaries));
+  }, [diaries]);
+
   function handleAdd(event) {
     event.preventDefault();
+    if (!newTitle.trim() || !newBody.trim() || !newDate.trim()) return;
 
     const newDiary = {
       id: crypto.randomUUID(),
